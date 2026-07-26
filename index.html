@@ -89,11 +89,22 @@
   var listEl = document.getElementById("list");
   var countEl = document.getElementById("count");
 
-  // Parse "brilliant-wear-session-YYYY-MM-DDTHH-MM-SS.html" -> Date (local).
+  // Parse "brilliant-wear-session-YYYY-MM-DDTHH-MM-SS.html". The filename
+  // timestamp is UTC, so build the Date from UTC parts; it is then rendered
+  // in the visitor's local timezone below.
   function parseStamp(name) {
     var m = name.match(/session-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})/);
     if (!m) return null;
-    return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
+  }
+
+  // Visitor's timezone abbreviation (e.g. "EDT"), best-effort.
+  function tzHint(d) {
+    try {
+      var s = d.toLocaleTimeString(undefined, { timeZoneName: "short" });
+      var m = s.match(/[A-Z]{2,5}(?:[+-]\d+)?$/);
+      return m ? m[0] : "";
+    } catch (e) { return ""; }
   }
 
   function fmtDate(d) {
@@ -145,7 +156,14 @@
       var dateLabel = d ? fmtDate(d) : esc(it.name);
       var timeLabel = d ? fmtTime(d) : "";
       var parts = [];
-      if (timeLabel) parts.push('<span class="chip">' + esc(timeLabel) + "</span>");
+      if (timeLabel) {
+        var tz = d ? tzHint(d) : "";
+        var tzTitle = tz
+          ? "Shown in your local time (" + tz + "); recorded timestamp is UTC"
+          : "Shown in your local time; recorded timestamp is UTC";
+        parts.push('<span class="chip" title="' + esc(tzTitle) + '">' +
+          esc(timeLabel) + (tz ? " " + esc(tz) : "") + "</span>");
+      }
       if (it.size) parts.push('<span class="size">' + esc(fmtMB(it.size)) + "</span>");
       parts.push('<span class="go">Open viewer &rarr;</span>');
       return '<li><a class="card" href="./' + encodeURIComponent(it.name) + '">' +
