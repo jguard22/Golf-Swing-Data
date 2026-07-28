@@ -89,11 +89,12 @@
   var listEl = document.getElementById("list");
   var countEl = document.getElementById("count");
 
-  // Parse "brilliant-wear-session-YYYY-MM-DDTHH-MM-SS.html". The filename
-  // timestamp is UTC, so build the Date from UTC parts; it is then rendered
-  // in the visitor's local timezone below.
+  // Parse "brilliant-wear-session-YYYY-MM-DDTHH-MM-SS.html" (also the
+  // "brilliant-wear-golf-…" files that Golf Capture Mode downloads). The
+  // filename timestamp is UTC, so build the Date from UTC parts; it is then
+  // rendered in the visitor's local timezone below.
   function parseStamp(name) {
-    var m = name.match(/session-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})/);
+    var m = name.match(/(?:session|golf)-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})/);
     if (!m) return null;
     return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
   }
