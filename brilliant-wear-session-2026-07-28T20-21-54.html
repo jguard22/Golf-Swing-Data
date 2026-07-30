@@ -46,11 +46,20 @@
   .stanceNote { position: absolute; top: 10px; right: 12px; font-size: 10px; color: #fbbf24; }
   .stanceHint { position: absolute; bottom: 6px; right: 12px; font-size: 10px; color: var(--dim); }
 </style>
+<style>
+  header .downloads { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .dl { font: 12px system-ui, sans-serif; color: var(--accent); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; text-decoration: none; }
+  .dl:hover { border-color: var(--accent); }
+</style>
 </head>
 <body>
 <header>
   <h1><span class="brand">BRILLIANT WEAR</span> <span id="title"></span></h1>
   <span class="meta" id="meta"></span>
+  <span class="downloads">
+    <button id="dlJson" class="dl" title="Download the raw sensor export (JSON) — rebuilt from the data embedded in this file, works offline">&#11015; JSON</button>
+    <a id="dlCsv" class="dl" download style="display:none" title="Download the raw sensor export (CSV) hosted next to this file">&#11015; CSV</a>
+  </span>
 </header>
 <div class="chips" id="chips"></div>
 <div class="layout">
@@ -1060,6 +1069,33 @@ const DATA = {"recording":{"id":"cms53qcrh00v8wyavyhp6lqvm","title":"sw15","star
       else if (e.code === 'ArrowLeft')  { e.preventDefault(); doPause(); video.currentTime = Math.max(0, video.currentTime - 1 / 60); }
       else if (e.code === 'ArrowRight') { e.preventDefault(); doPause(); video.currentTime += 1 / 60; }
     });
+  }
+})();
+</script>
+<script>
+(function () {
+  function base() {
+    var p = (location.pathname.split('/').pop() || 'recording').replace(/\.html?$/i, '');
+    try { p = decodeURIComponent(p); } catch (e) {}
+    return p || 'recording';
+  }
+  var jbtn = document.getElementById('dlJson');
+  if (jbtn) jbtn.addEventListener('click', function () {
+    try {
+      var blob = new Blob([JSON.stringify(DATA)], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = base() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    } catch (e) { console.error('json download failed', e); }
+  });
+  var cbtn = document.getElementById('dlCsv');
+  if (cbtn && location.protocol !== 'file:') {
+    var href = base() + '.csv';
+    fetch(href, { method: 'HEAD' }).then(function (r) {
+      if (r.ok) { cbtn.href = href; cbtn.style.display = ''; }
+    }).catch(function () {});
   }
 })();
 </script>
